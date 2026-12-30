@@ -1,22 +1,26 @@
-# 🚀 Candidate-Centric NLP Resume Analysis & Cold Email Automation System
+
+# 🚀 NLP-Based Resume Analysis and Cold Email Automation System
 
 ## 📌 Overview
 
-This project is a **Java-based desktop application designed specifically for job seekers (candidates)** to simplify and automate the job application process.
+The **NLP-Based Resume Analysis and Cold Email Automation System** is a Java-based desktop application designed to simplify and automate the job application process for candidates.
 
-Candidates often spend a lot of time:
+Job seekers often spend significant time analyzing resumes, managing company and HR details, writing personalized cold emails, and tracking their applications.
 
-* Editing resumes
-* Managing company details
-* Writing repetitive cold emails
+This system combines **Natural Language Processing (NLP), Generative AI, and Email Automation** to make the job application workflow faster and more efficient.
 
-This system helps candidates by:
+The application helps candidates by:
 
-* Extracting resume data automatically
-* Allowing manual profile management
-* Sending personalized cold emails to multiple companies
+- Automatically extracting candidate information from PDF and TXT resumes.
+- Managing candidate profiles manually.
+- Maintaining company and HR contact details.
+- Importing multiple company records using CSV files.
+- Generating personalized cold emails using dynamic templates.
+- Improving email content using Google Gemini AI.
+- Sending bulk emails with resume attachments.
+- Maintaining email delivery history and status logs.
 
-👉 The goal is to **save time, improve accuracy, and increase job application efficiency**.
+👉 The main goal is to reduce repetitive manual work and improve the efficiency of the job application process.
 
 ---
 
@@ -24,104 +28,158 @@ This system helps candidates by:
 
 🎯 **Job Seekers / Candidates**
 
-* Students applying for internships
-* Freshers applying for jobs
-* Professionals applying to multiple companies
+- Students applying for internships.
+- Freshers applying for entry-level jobs.
+- Professionals applying to multiple companies.
+- Candidates contacting recruiters directly.
 
 ---
 
 ## 🎯 Key Features
 
-### 📄 Resume Handling
+### 📄 Resume Handling & NLP-Based Extraction
 
-* Upload Resume (TXT / PDF)
-* NLP-based data extraction
+- Upload resumes in TXT and PDF formats.
+- Extract resume text using Apache Tika and PDFBox.
+- Automatically identify candidate information using Regex patterns.
+- Use Google Gemini AI for intelligent fallback resume parsing.
+- Extract structured information such as:
+  - Name
+  - Email
+  - Phone Number
+  - Skills
+  - Domain
+  - Education
 
 ### 👤 Candidate Profile Management
 
-* Manual profile entry
-* Edit & update extracted data
-* Full control over:
+- Manually enter candidate information.
+- Edit and update extracted resume details.
+- Store candidate information in MySQL.
+- Manage name, email, phone, skills, domain, and education.
 
-  * Name
-  * Email
-  * Phone
-  * Skills
-  * Domain
-  * Education
+### 🏢 Company & HR Management
 
-### 🏢 Company Management
+- Add new company details.
+- Update and delete company records.
+- Store HR names and email addresses.
+- Manage job roles.
+- Perform CRUD operations using MySQL.
 
-* Add company details
-* Store HR name & email
-* Manage job roles
+### 📥 CSV Bulk Import
+
+- Import multiple company records using a CSV file.
+- Automatically read company and HR details.
+- Support four-column CSV format:
+  - company_name
+  - hr_name
+  - email
+  - role
+- Skip CSV header rows.
+- Automatically insert valid records into MySQL.
 
 ### ✉️ Cold Email Automation
 
-* Dynamic email templates
-* Personalized email generation
-* Email preview before sending
-* Bulk email sending to multiple companies
-* Resume attachment support
+- Generate personalized emails using dynamic templates.
+- Automatically replace placeholders with candidate and company details.
+- Preview emails before sending.
+- Send emails to multiple companies using SMTP.
+- Attach candidate resumes in PDF format.
+- Maintain email delivery status.
 
-### 💾 Database
+### 🤖 AI Email Polisher (Google Gemini API)
 
-* SQLite database for storing:
+- Improve email content using Generative AI.
+- Rewrite email drafts in different tones:
+  - Concise & Friendly
+  - Formal & Professional
+  - Polite Follow-up
+- Preserve dynamic email placeholders while improving content.
+- Generate more professional and personalized cold emails.
 
-  * Candidate profile
-  * Company details
-  * Email logs
+### 📊 Email History & Sent Logs
+
+- Maintain a history of sent emails.
+- Display SENT and FAILED email statuses.
+- Store company email addresses.
+- Record error details for failed attempts.
+- Maintain email timestamps.
+- Refresh email history directly from MySQL.
+
+### 🧪 Automated Unit Testing
+
+- Implemented JUnit 5 for automated testing.
+- Manage dependencies and test execution using Apache Maven.
+- Test dynamic email template replacement.
+- Verify Gemini JSON response parsing.
+- Handle missing JSON fields safely.
 
 ---
 
 ## ⚙️ How the System Works
 
-1. Candidate uploads resume
-2. System extracts data using NLP
-3. Candidate can manually edit or enter details
-4. Candidate adds company & HR information
-5. System generates personalized emails
-6. Emails are sent in bulk with resume attachment
+1. Candidate uploads a resume in PDF or TXT format.
+2. Apache Tika and PDFBox extract the resume text.
+3. Regex patterns and Google Gemini AI extract structured candidate information.
+4. Candidate reviews and manually updates the extracted profile.
+5. Candidate adds company details manually or imports multiple companies using CSV.
+6. The system generates personalized cold emails using dynamic templates.
+7. Candidate can polish email content using Google Gemini AI.
+8. Candidate previews the generated emails.
+9. The system sends emails through SMTP with resume attachments.
+10. Email delivery status, errors, and timestamps are stored in MySQL.
+11. Candidate can view sent and failed emails through the Email History section.
 
 ---
 
 ## 💡 Core Concept
 
-This system follows a **Hybrid Approach**:
+This project follows a **Hybrid NLP + Generative AI Approach**.
 
-* 🤖 Automatic Resume Parsing (NLP-based)
-* ✍️ Manual Profile Control (Candidate-driven)
+- 🤖 **Automatic Resume Parsing:** Uses Apache Tika, PDFBox, Regex, and Google Gemini AI to extract candidate information.
+- ✍️ **Manual Profile Control:** Allows candidates to review, edit, and update extracted information.
+- 📥 **Bulk Data Management:** Uses CSV import to add multiple company records efficiently.
+- 🧠 **AI-Assisted Email Generation:** Uses Gemini AI to improve email content and customize its tone.
+- 📊 **Automated Email Tracking:** Maintains sent and failed email records in MySQL.
 
-👉 This ensures:
-
-* High accuracy
-* Flexibility
-* Real-world usability
+👉 This combination provides automation while keeping candidates in control of their information and communication.
 
 ---
 
 ## 🛠️ Tech Stack
 
-* **Language:** Java
-* **GUI:** Java Swing
-* **Database:** SQLite
-* **Email Service:** JavaMail API
-* **NLP:** Regex, Keyword Matching
-* **PDF Parsing:** Apache Tika
+| Category | Technologies |
+|---|---|
+| Programming Language | Java |
+| Java Version | JDK 17+ (tested on JDK 25) |
+| GUI | Java Swing |
+| Database | MySQL |
+| Database Connectivity | MySQL Connector/J |
+| NLP & Text Processing | Regex, Keyword Matching |
+| AI Integration | Google Gemini API |
+| Resume Parsing | Apache Tika, Apache PDFBox |
+| Email Service | Jakarta Mail (JavaMail API), SMTP |
+| Build Tool | Apache Maven |
+| Testing Framework | JUnit 5 |
+| IDE | IntelliJ IDEA |
 
 ---
 
 ## 📂 Project Structure
 
-```id="struct99"
+```text
 src/
- └── org/example/resumeemailautomation/
-     ├── gui/
-     ├── model/
-     ├── nlp/
-     ├── database/
-     ├── email/
-     └── main/
+└── org/example/resumeemailautomation/
+    ├── gui/
+    ├── model/
+    ├── nlp/
+    ├── database/
+    ├── email/
+    └── main/
+
+CompanyCsvImporter.java
+AppUnitTests.java
+pom.xml
 ```
 
 ---
@@ -130,49 +188,136 @@ src/
 
 ### 1. Clone Repository
 
-```id="clone99"
-git clone https://github.com/your-username/nlp-resume-email-automation.git
+```bash
+git clone https://github.com/meghapatel25/resume-email-automation.git
 ```
 
 ### 2. Open in IDE
 
-* IntelliJ IDEA / Eclipse
+Open the cloned project using IntelliJ IDEA or another Java IDE.
 
-### 3. Add Dependencies
+### 3. Install Requirements
 
-* SQLite JDBC
-* JavaMail API
-* Apache Tika
+Make sure the following are installed:
 
-### 4. Run Application
+- Java JDK 17 or newer.
+- MySQL Server.
+- Apache Maven.
+- Active internet connection.
 
-```id="run99"
+### 4. Configure MySQL Database
+
+Create the database:
+
+```sql
+CREATE DATABASE resume_email_db;
+```
+
+Configure your MySQL username and password in the database connection settings.
+
+### 5. Configure Gemini API
+
+Set your Gemini API key as an environment variable:
+
+```text
+GEMINI_API_KEY=your_api_key
+```
+
+### 6. Configure Email Settings
+
+Configure your SMTP server details and authenticated email credentials for sending emails.
+
+### 7. Run the Application
+
+Run:
+
+```text
 AppLauncher.java
+```
+
+Alternatively, use Maven to run automated tests:
+
+```bash
+.\mvnw.cmd test
+```
+
+---
+
+## 🧪 Testing Results
+
+The application was tested using manual test cases and automated JUnit 5 unit tests.
+
+| Test ID | Test Scenario | Status |
+|---|---|---|
+| TC_001 | Launch application | ✅ Pass |
+| TC_002 | Upload TXT/PDF resume | ✅ Pass |
+| TC_003 | Save and load candidate profile | ✅ Pass |
+| TC_004 | Company CRUD operations | ✅ Pass |
+| TC_005 | CSV Bulk Import | ✅ Pass |
+| TC_006 | AI Email Polishing | ✅ Pass |
+| TC_007 | Preview and bulk email sending with attachment | ✅ Pass |
+| TC_008 | Email History and Refresh Logs | ✅ Pass |
+| TC_009 | JUnit 5 Template and JSON Unit Tests | ✅ Pass |
+
+### Automated Testing Result
+
+```text
+Tests run: 3
+Failures: 0
+Errors: 0
+Skipped: 0
+
+BUILD SUCCESS
 ```
 
 ---
 
 ## 📸 Screenshots
 
-<img src="screenshots/Home.jpeg" width="40%" /><img src="screenshots/profile.jpeg" width="40%" /><img src="screenshots/Uploadresume.jpeg" width="40%" /><img src="screenshots/Companies.jpeg" width="40%" /><img src="screenshots/Send.jpeg" width="40%" />
+<img src="screenshots/Home.jpeg" width="40%" />
+<img src="screenshots/profile.jpeg" width="40%" />
+<img src="screenshots/Uploadresume.jpeg" width="40%" />
+<img src="screenshots/Companies.jpeg" width="40%" />
+<img src="screenshots/Send.jpeg" width="40%" />
+<img src="screenshots/EmailHistory.jpeg" width="40%" />
+```
 
 ---
 
 ## 📈 Future Enhancements
 
-* Implemented improved resume parsing using rule-based NLP techniques like keyword matching, regex, and section-based detection to extract candidate details more accurately.
-* AI-based resume parsing
-* Web-based version (React + Backend)
-* Email tracking system
-* Cloud deployment
-* Resume scoring & job matching
+- Advanced AI-based resume analysis and information extraction.
+- Resume scoring and job description matching.
+- Email open and response tracking.
+- Web-based application using React and a backend framework.
+- Cloud database integration and deployment.
+- Multi-user authentication and authorization.
+- Advanced application analytics dashboard.
 
 ---
 
 ## 💡 Key Achievements
 
-👉 Reduced manual job application effort by **70%**
-👉 Designed a system fully focused on **candidate usability**
-👉 Implemented both **automation and manual control** for better accuracy
+- Developed a candidate-focused desktop application using Java Swing.
+- Integrated NLP techniques and Google Gemini AI for resume analysis.
+- Migrated database storage from SQLite to MySQL.
+- Implemented CSV Bulk Import for efficient company data management.
+- Integrated AI-powered email polishing with multiple writing tones.
+- Implemented bulk email sending with PDF resume attachments.
+- Developed an Email History interface for tracking sent and failed emails.
+- Successfully executed 3 automated JUnit 5 unit tests with zero failures.
 
 ---
+
+## 👩‍💻 Developer
+
+**Megha Subhash Patel**
+
+Master of Computer Applications (MCA)
+
+- GitHub: [meghapatel25](https://github.com/meghapatel25)
+- LinkedIn: [Megha Patel](https://linkedin.com/in/megha-patel-58188b326/)
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
