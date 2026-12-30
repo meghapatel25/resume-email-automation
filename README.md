@@ -274,13 +274,9 @@ BUILD SUCCESS
 
 ## 📸 Screenshots
 
-<img src="screenshots/Home.jpeg" width="40%" />
-<img src="screenshots/profile.jpeg" width="40%" />
-<img src="screenshots/Uploadresume.jpeg" width="40%" />
-<img src="screenshots/Companies.jpeg" width="40%" />
-<img src="screenshots/Send.jpeg" width="40%" />
-<img src="screenshots/EmailHistory.jpeg" width="40%" />
-```
+<img src="screenshots/Home.jpeg" width="40%" /> <img src="screenshots/profile.jpeg" width="40%" />
+<img src="screenshots/Uploadresume.jpeg" width="40%" /> <img src="screenshots/Companies.jpeg" width="40%" />
+<img src="screenshots/Send.jpeg" width="40%" /> <img src="screenshots/EmailHistory.jpeg" width="40%" />
 
 ---
 
