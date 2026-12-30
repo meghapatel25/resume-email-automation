@@ -17,11 +17,21 @@ public class EmailSender {
         this.config = new EmailConfig();
     }
 
+    // Overloaded method so existing calls without replyTo still work
     public void sendEmailWithAttachment(String to,
-                                        String subject,
-                                        String body,
-                                        File attachment,
-                                        boolean isHtml) throws Exception {
+            String subject,
+            String body,
+            File attachment,
+            boolean isHtml) throws Exception {
+        sendEmailWithAttachment(to, subject, body, attachment, isHtml, null);
+    }
+
+    public void sendEmailWithAttachment(String to,
+            String subject,
+            String body,
+            File attachment,
+            boolean isHtml,
+            String replyToEmail) throws Exception {
 
         String username = config.getUsername();
         String password = config.getPassword();
@@ -43,6 +53,12 @@ public class EmailSender {
         message.setFrom(new InternetAddress(username));
         message.setRecipients(Message.RecipientType.TO,
                 InternetAddress.parse(to));
+
+        // Set Reply-To to the candidate's email from the resume / manual profile
+        if (replyToEmail != null && !replyToEmail.isBlank()) {
+            message.setReplyTo(InternetAddress.parse(replyToEmail.trim()));
+        }
+
         message.setSubject(subject, "UTF-8");
 
         // -------- TEXT / HTML PART --------

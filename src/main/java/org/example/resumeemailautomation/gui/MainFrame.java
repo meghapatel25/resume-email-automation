@@ -7,6 +7,7 @@ public class MainFrame extends JFrame {
 
     private CardLayout cardLayout;
     private JPanel contentPanel;
+    private EmailHistoryPanel historyPanel;
 
     public MainFrame() {
         setTitle("Resume & Cold Email Automation");
@@ -14,19 +15,22 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
+        historyPanel = new EmailHistoryPanel();
+
         // Layout
         setLayout(new BorderLayout());
 
         // Left menu
         JPanel menuPanel = new JPanel();
-        menuPanel.setLayout(new GridLayout(6, 1, 10, 10));
+        menuPanel.setLayout(new GridLayout(7, 1, 10, 10));
         menuPanel.setBorder(BorderFactory.createEmptyBorder(20, 15, 20, 15));
 
+        JButton homeBtn = new JButton("Home");
         JButton profileBtn = new JButton("Profile (Manual)");
         JButton uploadBtn = new JButton("Upload Resume");
         JButton companyBtn = new JButton("Companies");
         JButton emailBtn = new JButton("Compose & Send");
-        JButton homeBtn = new JButton("Home");
+        JButton historyBtn = new JButton("Email History");
         JButton exitBtn = new JButton("Exit");
 
         menuPanel.add(homeBtn);
@@ -34,6 +38,7 @@ public class MainFrame extends JFrame {
         menuPanel.add(uploadBtn);
         menuPanel.add(companyBtn);
         menuPanel.add(emailBtn);
+        menuPanel.add(historyBtn);
         menuPanel.add(exitBtn);
 
         // Main content panel
@@ -52,6 +57,7 @@ public class MainFrame extends JFrame {
         contentPanel.add(resumeUploadPanel, "UPLOAD");
         contentPanel.add(companyPanel, "COMPANY");
         contentPanel.add(emailComposerPanel, "EMAIL");
+        contentPanel.add(historyPanel, "HISTORY");
 
         // Add to frame
         add(menuPanel, BorderLayout.WEST);
@@ -68,6 +74,10 @@ public class MainFrame extends JFrame {
         emailBtn.addActionListener(e -> {
             emailComposerPanel.refreshData(); // reload profile + companies
             cardLayout.show(contentPanel, "EMAIL");
+        });
+        historyBtn.addActionListener(e -> {
+            historyPanel.loadLogs(); // reload logs from MySQL
+            cardLayout.show(contentPanel, "HISTORY");
         });
 
         exitBtn.addActionListener(e -> System.exit(0));

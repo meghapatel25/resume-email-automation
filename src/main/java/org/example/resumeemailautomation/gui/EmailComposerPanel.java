@@ -5,6 +5,7 @@ import org.example.resumeemailautomation.email.BulkCompanyListener;
 import org.example.resumeemailautomation.email.CompanyBulkEmailService;
 import org.example.resumeemailautomation.model.Company;
 import org.example.resumeemailautomation.model.UserProfile;
+import org.example.resumeemailautomation.nlp.EmailPolisherService;
 
 import javax.swing.*;
 import java.awt.*;
@@ -21,7 +22,7 @@ public class EmailComposerPanel extends JPanel {
     private JTextArea previewArea;
     private JButton previewBtn;
 
-    // ✅ NEW: attachment
+    // Attachment
     private File selectedResumeFile;
     private JLabel attachmentLabel;
     private JButton attachBtn;
@@ -30,19 +31,67 @@ public class EmailComposerPanel extends JPanel {
 
         setLayout(new BorderLayout());
 
-        subjectField = new JTextField("Application for {Role} - {YourName}");
+        subjectField = new JTextField("Interested in the {Role} role - {YourName}");
+
+        JButton polishBtn = new JButton("Polish with AI");
 
         JPanel top = new JPanel(new BorderLayout(10, 10));
         top.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         top.add(new JLabel("Subject:"), BorderLayout.WEST);
         top.add(subjectField, BorderLayout.CENTER);
+        top.add(polishBtn, BorderLayout.EAST);
+
+        polishBtn.addActionListener(e -> {
+            String[] tones = { "Concise & Friendly", "Formal & Professional", "Polite Follow-up" };
+            String choice = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Choose email tone:",
+                    "Polish with AI",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    tones,
+                    tones[0]);
+            if (choice == null)
+                return;
+
+            String currentText = bodyArea.getText();
+            polishBtn.setEnabled(false);
+            polishBtn.setText("Polishing...");
+
+            new SwingWorker<String, Void>() {
+                @Override
+                protected String doInBackground() throws Exception {
+                    return new EmailPolisherService().polishEmail(currentText, choice);
+                }
+
+                @Override
+                protected void done() {
+                    polishBtn.setEnabled(true);
+                    polishBtn.setText("Polish with AI");
+                    try {
+                        bodyArea.setText(get());
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(EmailComposerPanel.this,
+                                "AI polish failed: " + ex.getMessage());
+                    }
+                }
+            }.execute();
+        });
+
+        Font emailFont = new Font("Segoe UI", Font.PLAIN, 14);
 
         bodyArea = new JTextArea(getDefaultTemplate());
-        bodyArea.setFont(new Font("Consolas", Font.PLAIN, 14));
+        bodyArea.setFont(emailFont);
+        bodyArea.setLineWrap(true);
+        bodyArea.setWrapStyleWord(true);
+        bodyArea.setMargin(new Insets(10, 12, 10, 12));
 
         previewArea = new JTextArea();
         previewArea.setEditable(false);
-        previewArea.setFont(new Font("Consolas", Font.PLAIN, 14));
+        previewArea.setFont(emailFont);
+        previewArea.setLineWrap(true);
+        previewArea.setWrapStyleWord(true);
+        previewArea.setMargin(new Insets(10, 12, 10, 12));
         previewArea.setText("Click 'Preview First Company' to see final email...");
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
@@ -60,7 +109,7 @@ public class EmailComposerPanel extends JPanel {
         previewBtn = new JButton("Preview First Company");
         sendBtn = new JButton("Send Bulk Cold Emails");
 
-        // ✅ NEW: attachment button + label
+        // Attachment button + label
         attachBtn = new JButton("Attach Resume");
         attachmentLabel = new JLabel("No resume attached");
 
@@ -84,8 +133,6 @@ public class EmailComposerPanel extends JPanel {
 
         sendBtn.addActionListener(e -> sendBulk());
         previewBtn.addActionListener(e -> previewFirstCompany());
-
-        // ✅ NEW: attach action
         attachBtn.addActionListener(e -> chooseResumeFile());
     }
 
@@ -95,7 +142,6 @@ public class EmailComposerPanel extends JPanel {
         previewArea.setText("Click 'Preview First Company' to see final email...");
     }
 
-    // ✅ NEW: choose file method
     private void chooseResumeFile() {
         JFileChooser chooser = new JFileChooser();
         int result = chooser.showOpenDialog(this);
@@ -158,7 +204,6 @@ public class EmailComposerPanel extends JPanel {
             return;
         }
 
-        // ✅ Optional but recommended: require resume file
         if (selectedResumeFile == null) {
             JOptionPane.showMessageDialog(this, "Please attach your resume before sending!");
             return;
@@ -183,22 +228,22 @@ public class EmailComposerPanel extends JPanel {
                         profile,
                         subjectTemplate,
                         bodyTemplate,
-                        selectedResumeFile,   // ✅ PASS FILE HERE
+                        selectedResumeFile,
                         new BulkCompanyListener() {
 
                             @Override
                             public void onSuccess(Company c, int sent, int total) {
-                                publish("✅ Sent to: " + c.getEmail() + " (" + sent + "/" + total + ")");
+                                publish("[SENT] " + c.getEmail() + " (" + sent + "/" + total + ")");
                             }
 
                             @Override
                             public void onFailure(Company c, Exception ex, int sent, int total) {
-                                publish("❌ Failed: " + c.getEmail() + " | " + ex.getMessage());
+                                publish("[FAILED] " + c.getEmail() + " | " + ex.getMessage());
                             }
 
                             @Override
                             public void onCompleted(int sent, int total) {
-                                publish("\n🎉 Completed. Sent: " + sent + "/" + total);
+                                publish("\n[DONE] Completed. Sent: " + sent + "/" + total);
                             }
                         });
 
@@ -207,7 +252,8 @@ public class EmailComposerPanel extends JPanel {
 
             @Override
             protected void process(List<String> chunks) {
-                for (String msg : chunks) logArea.append(msg + "\n");
+                for (String msg : chunks)
+                    logArea.append(msg + "\n");
             }
 
             @Override
@@ -223,23 +269,16 @@ public class EmailComposerPanel extends JPanel {
 
     private String getDefaultTemplate() {
         return """
-                Dear {HRName},
-                
-                          I hope you are doing well.
-                
-                          My name is {YourName}, and I am a {YourDomain} with experience in {YourSkills}.
-                          I am writing to express my interest in the {Role} position at {CompanyName}.
-                
-                          I have a strong interest in contributing to your team and would welcome the
-                          opportunity to discuss how my skills align with your requirements.
-                
-                          Please find my resume attached for your reference.
-                
-                          Thank you for your time and consideration.
-                
-                          Kind regards,
-                          {YourName}
-                
+                Hi {HRName},
+
+                I hope your week is going well. I'm reaching out to express my interest in the {Role} opportunity at {CompanyName}.
+
+                I'm {YourName}, currently focused on {YourDomain}, with hands-on skills in {YourSkills}. I'd love the chance to bring this background to your team and contribute where it's needed most.
+
+                I've attached my resume for your review. Would you be open to a quick chat sometime this week?
+
+                Best regards,
+                {YourName}
                 """;
     }
 }

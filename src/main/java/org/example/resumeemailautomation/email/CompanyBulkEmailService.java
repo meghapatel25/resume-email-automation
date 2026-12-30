@@ -12,11 +12,11 @@ public class CompanyBulkEmailService {
     private final EmailSender sender = new EmailSender();
 
     public void sendToCompanies(List<Company> companies,
-                                UserProfile profile,
-                                String subjectTemplate,
-                                String bodyTemplate,
-                                File resumeFile,
-                                BulkCompanyListener listener) {
+            UserProfile profile,
+            String subjectTemplate,
+            String bodyTemplate,
+            File resumeFile,
+            BulkCompanyListener listener) {
 
         int total = companies.size();
         int sent = 0;
@@ -30,15 +30,14 @@ public class CompanyBulkEmailService {
                         .replace("\r\n", "<br>")
                         .replace("\n", "<br>");
 
-
-                // ✅ Send HTML email
+                // Send HTML email with Reply-To set to profile's email
                 sender.sendEmailWithAttachment(
                         c.getEmail(),
                         subject,
                         body,
                         resumeFile,
-                        true   // HTML enabled
-                );
+                        true,
+                        profile.getEmail());
 
                 sent++;
                 DBHelper.logEmail(c.getEmail(), "SENT", null);
@@ -62,8 +61,8 @@ public class CompanyBulkEmailService {
     }
 
     private String personalize(String template,
-                               Company company,
-                               UserProfile profile) {
+            Company company,
+            UserProfile profile) {
 
         return template
                 .replace("{CompanyName}", safe(company.getCompanyName()))
@@ -71,10 +70,11 @@ public class CompanyBulkEmailService {
                 .replace("{HRName}", safe(company.getHrName()))
                 .replace("{Role}", safe(company.getRole()))
                 .replace("{YourName}", safe(profile.getName()))
+                .replace("{YourEmail}", safe(profile.getEmail()))
                 .replace("{YourDomain}", safe(profile.getDomain()))
                 .replace("{YourSkills}", safe(profile.getSkills()))
                 .replace("{YourEducation}", safe(profile.getEducation()))
-                .replace("{YourPhone}", safe(profile.getPhone())); // optional
+                .replace("{YourPhone}", safe(profile.getPhone()));
     }
 
     private String safe(String s) {

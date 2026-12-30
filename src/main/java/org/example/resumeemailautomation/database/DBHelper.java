@@ -10,19 +10,14 @@ import java.util.List;
 public class DBHelper {
 
     // =========================================================
-    //                    DATABASE PATH
+    // MYSQL CONNECTION
     // =========================================================
-    private static final String DB_URL = "jdbc:sqlite:" + getDbPath();
-
-    private static String getDbPath() {
-        String dir = System.getProperty("user.home") + "/ResumeEmailAutomationDB";
-        java.io.File folder = new java.io.File(dir);
-        if (!folder.exists()) folder.mkdirs();
-        return dir + "/resume_email.db";
-    }
+    private static final String DB_URL = "jdbc:mysql://127.0.0.1:3306/resume_email_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata";
+    private static final String DB_USER = "root";
+    private static final String DB_PASSWORD = System.getenv("DB_PASSWORD");
 
     public static String getDatabaseFilePath() {
-        return getDbPath();
+        return "MySQL: 127.0.0.1:3306/resume_email_db";
     }
 
     static {
@@ -30,47 +25,47 @@ public class DBHelper {
     }
 
     public static Connection connect() throws SQLException {
-        return DriverManager.getConnection(DB_URL);
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
     }
 
     // =========================================================
-    //                    TABLE CREATION
+    // TABLE CREATION
     // =========================================================
     private static void createTables() {
         try (Connection con = connect();
-             Statement st = con.createStatement()) {
+                Statement st = con.createStatement()) {
 
             st.execute("""
-                CREATE TABLE IF NOT EXISTS companies(
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    company_name TEXT NOT NULL,
-                    hr_name TEXT,
-                    email TEXT NOT NULL,
-                    role TEXT
-                )
-            """);
+                        CREATE TABLE IF NOT EXISTS companies (
+                            id INT PRIMARY KEY AUTO_INCREMENT,
+                            company_name VARCHAR(255) NOT NULL,
+                            hr_name VARCHAR(255),
+                            email VARCHAR(255) NOT NULL,
+                            role VARCHAR(255)
+                        )
+                    """);
 
             st.execute("""
-                CREATE TABLE IF NOT EXISTS user_profile(
-                    id INTEGER PRIMARY KEY CHECK(id=1),
-                    name TEXT,
-                    email TEXT,
-                    phone TEXT,
-                    domain TEXT,
-                    skills TEXT,
-                    education TEXT
-                )
-            """);
+                        CREATE TABLE IF NOT EXISTS user_profile (
+                            id INT PRIMARY KEY CHECK (id = 1),
+                            name VARCHAR(255),
+                            email VARCHAR(255),
+                            phone VARCHAR(50),
+                            domain VARCHAR(255),
+                            skills TEXT,
+                            education TEXT
+                        )
+                    """);
 
             st.execute("""
-                CREATE TABLE IF NOT EXISTS email_logs(
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    company_email TEXT,
-                    status TEXT,
-                    error TEXT,
-                    sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                )
-            """);
+                        CREATE TABLE IF NOT EXISTS email_logs (
+                            id INT PRIMARY KEY AUTO_INCREMENT,
+                            company_email VARCHAR(255),
+                            status VARCHAR(100),
+                            error TEXT,
+                            sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -78,14 +73,14 @@ public class DBHelper {
     }
 
     // =========================================================
-    //                    COMPANIES CRUD
+    // COMPANIES CRUD
     // =========================================================
 
     public static void insertCompany(String companyName, String hrName, String email, String role) {
         String sql = "INSERT INTO companies(company_name, hr_name, email, role) VALUES(?,?,?,?)";
 
         try (Connection con = connect();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, companyName);
             ps.setString(2, hrName);
@@ -103,19 +98,18 @@ public class DBHelper {
             String companyName,
             String hrName,
             String email,
-            String role
-    ) {
+            String role) {
         String sql = """
-            UPDATE companies
-            SET company_name = ?,
-                hr_name = ?,
-                email = ?,
-                role = ?
-            WHERE id = ?
-        """;
+                    UPDATE companies
+                    SET company_name = ?,
+                        hr_name = ?,
+                        email = ?,
+                        role = ?
+                    WHERE id = ?
+                """;
 
         try (Connection con = connect();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, companyName);
             ps.setString(2, hrName);
@@ -134,7 +128,7 @@ public class DBHelper {
         String sql = "DELETE FROM companies WHERE id=?";
 
         try (Connection con = connect();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
             ps.executeUpdate();
@@ -149,8 +143,8 @@ public class DBHelper {
         String sql = "SELECT * FROM companies ORDER BY id DESC";
 
         try (Connection con = connect();
-             Statement st = con.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
+                Statement st = con.createStatement();
+                ResultSet rs = st.executeQuery(sql)) {
 
             while (rs.next()) {
                 list.add(new Company(
@@ -158,8 +152,7 @@ public class DBHelper {
                         rs.getString("company_name"),
                         rs.getString("hr_name"),
                         rs.getString("email"),
-                        rs.getString("role")
-                ));
+                        rs.getString("role")));
             }
 
         } catch (Exception e) {
@@ -169,25 +162,24 @@ public class DBHelper {
     }
 
     // =========================================================
-    //                    USER PROFILE
+    // USER PROFILE
     // =========================================================
 
     public static void saveUserProfile(UserProfile profile) {
-
         String sql = """
-            INSERT INTO user_profile(id, name, email, phone, domain, skills, education)
-            VALUES(1,?,?,?,?,?,?)
-            ON CONFLICT(id) DO UPDATE SET
-                name=excluded.name,
-                email=excluded.email,
-                phone=excluded.phone,
-                domain=excluded.domain,
-                skills=excluded.skills,
-                education=excluded.education
-        """;
+                    INSERT INTO user_profile(id, name, email, phone, domain, skills, education)
+                    VALUES(1,?,?,?,?,?,?)
+                    ON DUPLICATE KEY UPDATE
+                        name = VALUES(name),
+                        email = VALUES(email),
+                        phone = VALUES(phone),
+                        domain = VALUES(domain),
+                        skills = VALUES(skills),
+                        education = VALUES(education)
+                """;
 
         try (Connection con = connect();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, profile.getName());
             ps.setString(2, profile.getEmail());
@@ -207,8 +199,8 @@ public class DBHelper {
         String sql = "SELECT * FROM user_profile WHERE id=1";
 
         try (Connection con = connect();
-             Statement st = con.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
+                Statement st = con.createStatement();
+                ResultSet rs = st.executeQuery(sql)) {
 
             if (rs.next()) {
                 return new UserProfile(
@@ -217,8 +209,7 @@ public class DBHelper {
                         rs.getString("phone"),
                         rs.getString("domain"),
                         rs.getString("skills"),
-                        rs.getString("education")
-                );
+                        rs.getString("education"));
             }
 
         } catch (Exception e) {
@@ -228,14 +219,14 @@ public class DBHelper {
     }
 
     // =========================================================
-    //                    EMAIL LOGS
+    // EMAIL LOGS
     // =========================================================
 
     public static void logEmail(String email, String status, String error) {
         String sql = "INSERT INTO email_logs(company_email, status, error) VALUES(?,?,?)";
 
         try (Connection con = connect();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, email);
             ps.setString(2, status);
@@ -245,5 +236,28 @@ public class DBHelper {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static List<String[]> getEmailLogs() {
+        List<String[]> logs = new ArrayList<>();
+        String sql = "SELECT id, company_email, status, error, sent_at FROM email_logs ORDER BY id DESC";
+
+        try (Connection con = connect();
+                Statement st = con.createStatement();
+                ResultSet rs = st.executeQuery(sql)) {
+
+            while (rs.next()) {
+                logs.add(new String[] {
+                        String.valueOf(rs.getInt("id")),
+                        rs.getString("company_email"),
+                        rs.getString("status"),
+                        rs.getString("error") == null ? "-" : rs.getString("error"),
+                        rs.getString("sent_at") == null ? "-" : rs.getString("sent_at")
+                });
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return logs;
     }
 }
