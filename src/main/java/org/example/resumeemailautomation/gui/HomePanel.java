@@ -14,15 +14,16 @@ public class HomePanel extends JPanel {
         info.setEditable(false);
         info.setFont(new Font("Arial", Font.PLAIN, 16));
         info.setText("""
-Welcome 👋
+                Welcome 👋
 
-Use the menu on the left:
+                Use the menu on the left:
 
-1) Profile (Manual) → Enter your details
-2) Upload Resume → Extract details automatically
-3) Companies → Add / Update / Delete companies
-4) Compose & Send → Preview and send bulk emails
-""");
+                1) Profile (Manual) → Enter or edit your details
+                2) Upload Resume → Extract details automatically (TXT / PDF)
+                3) Companies → Add / Update / Delete / Import CSV
+                4) Compose & Send → Polish with AI, preview, and send bulk emails
+                5) Email History → View sent and failed email logs
+                """);
 
         add(title, BorderLayout.NORTH);
         add(new JScrollPane(info), BorderLayout.CENTER);
